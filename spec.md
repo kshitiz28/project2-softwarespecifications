@@ -58,7 +58,7 @@ Combined filters must match all selected conditions and show only accessible ref
 
 As a referral coordinator, I want to send a request for missing information through CarePath to the patient or referring provider and track its response, so that I can keep referrals moving forward.
 
-The missing item and recipient are required. Only the selected recipient may respond. CarePath links the response to the request and referral and records the sender and time. Supports Goal 3. Tested by AC-R05.
+The missing item and recipient are required. Only the selected recipient may respond. Check the signed-in sender against the recipient of this specific request, in addition to the existing permission check. CarePath links the response to the request's own referral and records the sender and server time together. A rejected response creates no response data. Responding changes the information-request status to Responded but leaves all referral statuses unchanged. Supports Goal 3. Tested by AC-R05.
 
 ## FR-R06: Keep referral updates consistent
 
@@ -139,6 +139,12 @@ Feature: Request missing information
     Then CarePath shows an error and sends nothing
 ```
 
+### Additional AC-R05 checks from formal modeling
+
+- A signed-in user with patient access who is not this request's selected recipient cannot respond; no response, sender, link, or timestamp is created.
+- A valid first response records the selected recipient, the request's own referral, and the server timestamp together.
+- A response changes the request to Responded but preserves the referral's existing status, including Information required. Provider decisions remain separate actions.
+
 ## AC-R06: Referral updates
 
 ```gherkin
@@ -175,3 +181,7 @@ The following list is in priority order: 1 is highest. Each item traces to the e
 - Billing and insurance approval.
 - Emergency triage and automated diagnosis.
 - Cross functionalities.
+
+# Formal Model Notes
+
+`formal/ReferralResponse.als` models FR-R05 and the first-response part of AC-R05. Response presence represents Responded; absence represents Awaiting response. Time is an integer instant, not an interval. Request/referral identity and sign-in/permissions are supplied to the model; content and file validation are abstracted. The model does not define editing or repeating an already-recorded information response. That remains an open requirement, rather than an inferred task-completion rule.
