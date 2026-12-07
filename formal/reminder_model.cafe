@@ -1,0 +1,166 @@
+-- Source: FR-P02 says, "Do not send reminders for canceled appointments or completed tasks, or send the same scheduled reminder twice."
+mod! REMINDER-MODEL {
+  -- Source: The Domain Model defines a notification with an appointment or task and a scheduled time; NAT supplies the requested natural-number time representation.
+  protecting (NAT)
+  -- Source: The requested model requires a Boolean operator for checking whether the requirement holds.
+  protecting (BOOL)
+  -- Source: The Domain Model names appointments and tasks, and FR-P02 distinguishes their statuses and reminder delivery.
+  [ItemKind ItemStatus DeliveryStatus Reminder ReminderList]
+  -- Source: FR-P02 applies reminders to appointments and tasks.
+  ops appointment task : -> ItemKind .
+  -- Source: FR-P02 identifies canceled appointments and completed tasks as reminder-suppression cases; active is the model's eligible status.
+  ops active canceled completed : -> ItemStatus .
+  -- Source: The Domain Model says a notification records a delivery result; FR-P02 distinguishes reminders that have not yet been sent from those already sent.
+  ops pending sent suppressed : -> DeliveryStatus .
+  -- Source: The Domain Model defines a notification by its recipient, appointment or task, scheduled time, and delivery result.
+  op reminder : Nat ItemKind Nat ItemStatus DeliveryStatus -> Reminder .
+  -- Source: The requested model requires a collection of entities.
+  op empty : -> ReminderList .
+  -- Source: The requested model requires a collection of entities.
+  op cons : Reminder ReminderList -> ReminderList .
+  -- Source: FR-P02 prohibits sending the same scheduled reminder twice; occurrenceId is the model's identity for one scheduled reminder.
+  op occurrenceId : Reminder -> Nat .
+  -- Source: The Domain Model says a notification has a scheduled time.
+  op scheduledAt : Reminder -> Nat .
+  -- Source: FR-P02 distinguishes appointment and task reminders.
+  op kindOf : Reminder -> ItemKind .
+  -- Source: FR-P02's suppression rule depends on appointment/task status.
+  op itemStatusOf : Reminder -> ItemStatus .
+  -- Source: The Domain Model says a notification has a delivery result.
+  op deliveryStatusOf : Reminder -> DeliveryStatus .
+  -- Source: FR-P02 prohibits sending the same scheduled reminder twice.
+  op sameNat? : Nat Nat -> Bool .
+  -- Source: FR-P02 prohibits sending the same scheduled reminder twice.
+  op containsOccurrence? : Nat ReminderList -> Bool .
+  -- Source: FR-P02 prohibits sending the same scheduled reminder twice and prohibits reminders sent for canceled appointments or completed tasks.
+  op prohibitedSent? : Reminder -> Bool .
+  -- Source: FR-P02 prohibits sending reminders for canceled appointments or completed tasks.
+  op ineligibleItem? : ItemKind ItemStatus -> Bool .
+  -- Source: The Domain Model records a notification's delivery result.
+  op isSent? : DeliveryStatus -> Bool .
+  -- Source: FR-P02 states that the same scheduled reminder must not be sent twice and that canceled-appointment or completed-task reminders must not be sent.
+  op holds : ReminderList -> Bool .
+  -- Source: The requested model requires adding an entity only if the requirement would still hold.
+  op addIfValid : Reminder ReminderList -> ReminderList .
+  -- Source: The requested model requires an operator that removes an entity.
+  op removeOccurrence : Nat ReminderList -> ReminderList .
+  -- Source: FR-P02 requires reminders for upcoming appointments and due tasks, subject to its suppression rules.
+  op attemptSend : Reminder -> Reminder .
+  -- Source: FR-P02 requires reminders for upcoming appointments and due tasks, subject to its suppression rules.
+  op attemptSendAll : ReminderList -> ReminderList .
+  -- Source: The Domain Model gives notifications a scheduled time, and the requirement defines reminders over appointments and tasks.
+  vars I J T : Nat .
+  -- Source: FR-P02 applies to both appointment and task reminders.
+  var K : ItemKind .
+  -- Source: FR-P02's suppression rule depends on an appointment/task status.
+  var S : ItemStatus .
+  -- Source: The Domain Model says a notification records a delivery result.
+  var D : DeliveryStatus .
+  -- Source: FR-P02's collection requirement is defined over reminders.
+  var R : Reminder .
+  -- Source: The requested model requires a collection of entities.
+  var L : ReminderList .
+
+  -- Source: FR-P02 prohibits sending the same scheduled reminder twice; NAT provides order predicates for comparing its natural-number identity.
+  eq sameNat?(I, J) = (I <= J) and (J <= I) .
+
+  -- Source: The Domain Model defines the notification's appointment or task and scheduled time.
+  eq occurrenceId(reminder(I, K, T, S, D)) = I .
+  -- Source: The Domain Model says a notification has a scheduled time.
+  eq scheduledAt(reminder(I, K, T, S, D)) = T .
+  -- Source: FR-P02 distinguishes appointment and task reminders.
+  eq kindOf(reminder(I, K, T, S, D)) = K .
+  -- Source: FR-P02's suppression rule depends on appointment/task status.
+  eq itemStatusOf(reminder(I, K, T, S, D)) = S .
+  -- Source: The Domain Model says a notification records a delivery result.
+  eq deliveryStatusOf(reminder(I, K, T, S, D)) = D .
+
+  -- Source: FR-P02 prohibits sending the same scheduled reminder twice.
+  eq containsOccurrence?(I, empty) = false .
+  -- Source: FR-P02 prohibits sending the same scheduled reminder twice.
+  eq containsOccurrence?(I, cons(R, L)) = sameNat?(I, occurrenceId(R)) or containsOccurrence?(I, L) .
+
+  -- Source: FR-P02 prohibits sending reminders for canceled appointments or completed tasks.
+  eq ineligibleItem?(appointment, canceled) = true .
+  -- Source: FR-P02 prohibits sending reminders for canceled appointments or completed tasks.
+  eq ineligibleItem?(task, completed) = true .
+  -- Source: FR-P02 does not identify active appointments or tasks as suppression cases; active is the model's eligible state.
+  eq ineligibleItem?(appointment, active) = false .
+  -- Source: FR-P02 does not identify completed appointments as a suppression case.
+  eq ineligibleItem?(appointment, completed) = false .
+  -- Source: FR-P02 does not identify active tasks as a suppression case; active is the model's eligible state.
+  eq ineligibleItem?(task, active) = false .
+  -- Source: FR-P02 does not identify canceled tasks as a suppression case.
+  eq ineligibleItem?(task, canceled) = false .
+
+  -- Source: The Domain Model says a notification records a delivery result.
+  eq isSent?(pending) = false .
+  -- Source: FR-P02 prohibits sending the same scheduled reminder twice.
+  eq isSent?(sent) = true .
+  -- Source: FR-P02 prohibits sending reminders for canceled appointments or completed tasks.
+  eq isSent?(suppressed) = false .
+  -- Source: FR-P02 prohibits sending reminders for canceled appointments or completed tasks.
+  eq prohibitedSent?(reminder(I, K, T, S, D)) = ineligibleItem?(K, S) and isSent?(D) .
+
+  -- Source: FR-P02 prohibits sending the same scheduled reminder twice and prohibits reminders sent for canceled appointments or completed tasks.
+  eq holds(empty) = true .
+  -- Source: FR-P02 prohibits sending the same scheduled reminder twice and prohibits reminders sent for canceled appointments or completed tasks.
+  eq holds(cons(R, L)) = (not containsOccurrence?(occurrenceId(R), L)) and (not prohibitedSent?(R)) and holds(L) .
+
+  -- Source: The requested model requires adding an entity only if the requirement would still hold.
+  eq addIfValid(R, L) = if holds(cons(R, L)) then cons(R, L) else L fi .
+  -- Source: The requested model requires an operator that removes an entity.
+  eq removeOccurrence(I, empty) = empty .
+  -- Source: The requested model requires an operator that removes an entity.
+  eq removeOccurrence(I, cons(R, L)) = if sameNat?(I, occurrenceId(R)) then removeOccurrence(I, L) else cons(R, removeOccurrence(I, L)) fi .
+
+  -- Source: FR-P02 says not to send reminders for canceled appointments.
+  eq attemptSend(reminder(I, appointment, T, canceled, pending)) = reminder(I, appointment, T, canceled, suppressed) .
+  -- Source: FR-P02 says not to send reminders for completed tasks.
+  eq attemptSend(reminder(I, task, T, completed, pending)) = reminder(I, task, T, completed, suppressed) .
+  -- Source: FR-P02 provides reminders for appointments and tasks and only names canceled appointments and completed tasks as suppression cases.
+  eq attemptSend(reminder(I, appointment, T, active, pending)) = reminder(I, appointment, T, active, sent) .
+  -- Source: FR-P02 provides reminders for appointments and tasks and only names canceled appointments and completed tasks as suppression cases.
+  eq attemptSend(reminder(I, task, T, active, pending)) = reminder(I, task, T, active, sent) .
+  -- Source: FR-P02 does not define the behavior for completed appointments.
+  eq attemptSend(reminder(I, appointment, T, completed, pending)) = reminder(I, appointment, T, completed, pending) .
+  -- Source: FR-P02 does not define the behavior for canceled tasks.
+  eq attemptSend(reminder(I, task, T, canceled, pending)) = reminder(I, task, T, canceled, pending) .
+  -- Source: FR-P02 prohibits sending the same scheduled reminder twice.
+  eq attemptSend(reminder(I, K, T, S, sent)) = reminder(I, K, T, S, sent) .
+  -- Source: FR-P02 prohibits sending reminders for canceled appointments or completed tasks.
+  eq attemptSend(reminder(I, K, T, S, suppressed)) = reminder(I, K, T, S, suppressed) .
+  -- Source: FR-P02 applies reminder sending to appointments and tasks.
+  eq attemptSendAll(empty) = empty .
+  -- Source: FR-P02 applies reminder sending to appointments and tasks.
+  eq attemptSendAll(cons(R, L)) = cons(attemptSend(R), attemptSendAll(L)) .
+-- Source: This closes the module containing the FR-P02 reminder model.
+}
+
+-- Source: FR-P02 requires eligible reminders not to be duplicated; this reduces to the accepted one-reminder collection.
+reduce in REMINDER-MODEL : addIfValid(reminder(1, appointment, 10, active, pending), empty) .
+-- Expected: cons(reminder(1, appointment, 10, active, pending), empty) .
+
+-- Source: The Domain Model gives a notification a scheduled time; FR-P02 does not prohibit distinct reminders at back-to-back times.
+reduce in REMINDER-MODEL : addIfValid(reminder(2, task, 11, active, pending), cons(reminder(1, appointment, 10, active, pending), empty)) .
+-- Expected: cons(reminder(2, task, 11, active, pending), cons(reminder(1, appointment, 10, active, pending), empty)) .
+
+-- Source: FR-P02 prohibits sending the same scheduled reminder twice; this back-to-back case repeats occurrence 1, so the collection is rejected.
+reduce in REMINDER-MODEL : addIfValid(reminder(1, appointment, 11, active, pending), cons(reminder(1, appointment, 10, active, pending), empty)) .
+-- Expected: cons(reminder(1, appointment, 10, active, pending), empty) .
+
+-- Source: FR-P02 prohibits sending the same scheduled reminder twice; this same-time overlapping case repeats occurrence 3, so the collection is rejected.
+reduce in REMINDER-MODEL : addIfValid(reminder(3, task, 10, active, pending), cons(reminder(3, task, 10, active, pending), empty)) .
+-- Expected: cons(reminder(3, task, 10, active, pending), empty) .
+
+-- Source: FR-P02 prohibits sending reminders for canceled appointments; this reduces to a suppressed reminder, not a send.
+reduce in REMINDER-MODEL : attemptSend(reminder(4, appointment, 12, canceled, pending)) .
+-- Expected: reminder(4, appointment, 12, canceled, suppressed) .
+
+-- Source: FR-P02 prohibits sending reminders for completed tasks; this reduces to a suppressed reminder, not a send.
+reduce in REMINDER-MODEL : attemptSend(reminder(5, task, 12, completed, pending)) .
+-- Expected: reminder(5, task, 12, completed, suppressed) .
+
+-- Source: FR-P02 prohibits sending the same scheduled reminder twice; attempting to send an already-sent reminder leaves it sent.
+reduce in REMINDER-MODEL : attemptSend(attemptSend(reminder(6, appointment, 13, active, pending))) .
+-- Expected: reminder(6, appointment, 13, active, sent) .
