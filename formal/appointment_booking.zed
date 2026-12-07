@@ -1,0 +1,76 @@
+\begin{zed}
+APPOINTMENT == 1 \upto 5
+\end{zed}
+
+\begin{zed}
+REFERRAL == 1 \upto 5
+\end{zed}
+
+% FR-A01: An appointment is linked to a referral.
+% Domain Model: Appointments have a status.
+% Assumption: Only Scheduled appointments are active.
+\begin{zed}
+STATUS ::= Scheduled | Canceled | Completed | NoShow
+\end{zed}
+
+% Domain Model: Store appointments and their referral relationships.
+% FR-A01: A referral may have at most one active appointment.
+% NFR-A02: An unresolved attempt also reserves a referral.
+\begin{schema}{BookingState}
+    appointments: APPOINTMENT \pfun REFERRAL \\
+    status: APPOINTMENT \pfun STATUS \\
+    unresolved: \power REFERRAL
+\where
+    \dom appointments = \dom status \\
+    \forall a_1, a_2: \dom appointments |
+        status(a_1) = Scheduled \land
+        status(a_2) = Scheduled \land
+        appointments(a_1) = appointments(a_2)
+        @ a_1 = a_2
+\end{schema}
+
+% FR-A01: Initially, no appointments have been scheduled.
+% NFR-A02: Initially, no booking attempts are unresolved.
+\begin{schema}{InitBookingState}
+    BookingState'
+\where
+    appointments' = \emptyset \\
+    status' = \emptyset \\
+    unresolved' = \emptyset
+\end{schema}
+
+% FR-A01: Schedule a confirmed appointment for a referral.
+% FR-A01: The referral must not already have an active appointment.
+% NFR-A02: A referral with an unresolved attempt cannot be booked.
+% Assumption: Appointment identifiers are unique.
+\begin{schema}{BookAppointment}
+    \Delta BookingState \\
+    a?: APPOINTMENT \\
+    r?: REFERRAL
+\where
+    a? \notin \dom appointments \\
+    r? \notin unresolved \\
+    \lnot (\exists a: \dom appointments @
+        appointments(a) = r? \land status(a) = Scheduled) \\
+    appointments' = appointments \cup \{a? \mapsto r?\} \\
+    status' = status \cup \{a? \mapsto Scheduled\} \\
+    unresolved' = unresolved
+\end{schema}
+
+% FR-A01: Reject a booking when its preconditions are not satisfied.
+% Assumption: A rejected booking does not modify the state.
+\begin{schema}{BookAppointmentFailure}
+    \Xi BookingState \\
+    a?: APPOINTMENT \\
+    r?: REFERRAL
+\where
+    a? \in \dom appointments \lor
+    r? \in unresolved \lor
+    (\exists a: \dom appointments @
+        appointments(a) = r? \land status(a) = Scheduled)
+\end{schema}
+
+% FR-A01: Every booking request either succeeds or is rejected.
+\begin{zed}
+BookAppointmentTotal \defs BookAppointment \lor BookAppointmentFailure
+\end{zed}

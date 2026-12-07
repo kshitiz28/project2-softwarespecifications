@@ -24,7 +24,7 @@ This part of CarePath covers Appointment Management. Administrative staff arrang
 - **Appointment change:** Requester, reason and previous and new booking details.
 - **Change history:** A record of confirmed booking changes.
 
-The external scheduling system confirms bookings and changes. An appointment can be Scheduled, Canceled, Completed or No-show. Only Scheduled appointments can be changed. A referral may have at most one active appointment. Users must be signed in and have permission for the patient and action.
+The external scheduling system confirms bookings and changes. An appointment can be Scheduled, Canceled, Completed or No-show. Only Scheduled appointments can be changed. A referral may have at most one active appointment. For this requirement, an active appointment means an appointment with status Scheduled. Canceled, Completed, and No-show appointments are not considered active. Historical appointments may remain linked to the same referral, but only one may be Scheduled at a time. Appointment identifiers must be unique. A rejected booking attempt must not modify existing confirmed appointment records. Users must be signed in and have permission for the patient and action.
 
 # Functional Requirements
 
