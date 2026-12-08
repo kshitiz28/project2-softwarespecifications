@@ -1,0 +1,347 @@
+% Validation-only section: Concrete cases are separate from the general Z model.
+\begin{zsection}
+\SECTION TaskExamples \parents TaskCompletion
+\end{zsection}
+
+% AC-T02 validation: ExampleComplete; expected a solution reporting completed.
+\begin{schema}{ExampleComplete}
+% Exercise the total operation, including its state invariants.
+CompleteTask \\
+% Finite test identifiers denote tasks and two distinct patients.
+a,b : TASK \\
+% The two patient values allow an isolated ownership failure.
+p,q : PATIENT
+\where
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+a \neq b \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+p \neq q \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+tasks = \{a\} \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+owner = \{a \mapsto p\} \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+required = \{a\} \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+uploaded = \{a\} \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+completionTime = \emptyset \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+completionCount = \{a \mapsto 0\} \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+task? = a \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+actor? = p \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+time? = 3 \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+tasks' = tasks \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+owner' = owner \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+required' = required \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+uploaded' = uploaded \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+completionTime' = \{a \mapsto 3\} \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+completionCount' = \{a \mapsto 1\} \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+report! = completed
+\end{schema}
+
+% AC-T02 validation: ExampleMissingDocument; expected a solution reporting missingDocument.
+\begin{schema}{ExampleMissingDocument}
+% Exercise the total operation, including its state invariants.
+CompleteTask \\
+% Finite test identifiers denote tasks and two distinct patients.
+a,b : TASK \\
+% The two patient values allow an isolated ownership failure.
+p,q : PATIENT
+\where
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+a \neq b \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+p \neq q \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+tasks = \{a\} \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+owner = \{a \mapsto p\} \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+required = \{a\} \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+uploaded = \emptyset \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+completionTime = \emptyset \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+completionCount = \{a \mapsto 0\} \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+task? = a \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+actor? = p \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+time? = 3 \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+tasks' = tasks \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+owner' = owner \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+required' = required \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+uploaded' = uploaded \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+completionTime' = \emptyset \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+completionCount' = \{a \mapsto 0\} \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+report! = missingDocument
+\end{schema}
+
+% AC-T02 validation: ExampleWrongPatient; expected a solution reporting wrongPatient.
+\begin{schema}{ExampleWrongPatient}
+% Exercise the total operation, including its state invariants.
+CompleteTask \\
+% Finite test identifiers denote tasks and two distinct patients.
+a,b : TASK \\
+% The two patient values allow an isolated ownership failure.
+p,q : PATIENT
+\where
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+a \neq b \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+p \neq q \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+tasks = \{a\} \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+owner = \{a \mapsto p\} \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+required = \{a\} \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+uploaded = \{a\} \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+completionTime = \emptyset \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+completionCount = \{a \mapsto 0\} \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+task? = a \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+actor? = q \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+time? = 3 \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+tasks' = tasks \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+owner' = owner \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+required' = required \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+uploaded' = uploaded \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+completionTime' = \emptyset \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+completionCount' = \{a \mapsto 0\} \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+report! = wrongPatient
+\end{schema}
+
+% AC-T02 validation: ExampleRepeatLater; expected a solution reporting alreadyCompleted.
+\begin{schema}{ExampleRepeatLater}
+% Exercise the total operation, including its state invariants.
+CompleteTask \\
+% Finite test identifiers denote tasks and two distinct patients.
+a,b : TASK \\
+% The two patient values allow an isolated ownership failure.
+p,q : PATIENT
+\where
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+a \neq b \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+p \neq q \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+tasks = \{a\} \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+owner = \{a \mapsto p\} \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+required = \{a\} \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+uploaded = \{a\} \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+completionTime = \{a \mapsto 1\} \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+completionCount = \{a \mapsto 1\} \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+task? = a \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+actor? = p \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+time? = 3 \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+tasks' = tasks \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+owner' = owner \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+required' = required \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+uploaded' = uploaded \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+completionTime' = \{a \mapsto 1\} \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+completionCount' = \{a \mapsto 1\} \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+report! = alreadyCompleted
+\end{schema}
+
+% AC-T02 validation: ExampleDocumentNotRequired; expected a solution reporting completed.
+\begin{schema}{ExampleDocumentNotRequired}
+% Exercise the total operation, including its state invariants.
+CompleteTask \\
+% Finite test identifiers denote tasks and two distinct patients.
+a,b : TASK \\
+% The two patient values allow an isolated ownership failure.
+p,q : PATIENT
+\where
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+a \neq b \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+p \neq q \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+tasks = \{a\} \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+owner = \{a \mapsto p\} \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+required = \emptyset \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+uploaded = \emptyset \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+completionTime = \emptyset \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+completionCount = \{a \mapsto 0\} \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+task? = a \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+actor? = p \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+time? = 3 \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+tasks' = tasks \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+owner' = owner \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+required' = required \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+uploaded' = uploaded \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+completionTime' = \{a \mapsto 3\} \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+completionCount' = \{a \mapsto 1\} \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+report! = completed
+\end{schema}
+
+% AC-T02 validation: ExampleOtherTaskDocument; expected a solution reporting missingDocument.
+\begin{schema}{ExampleOtherTaskDocument}
+% Exercise the total operation, including its state invariants.
+CompleteTask \\
+% Finite test identifiers denote tasks and two distinct patients.
+a,b : TASK \\
+% The two patient values allow an isolated ownership failure.
+p,q : PATIENT
+\where
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+a \neq b \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+p \neq q \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+tasks = \{a,b\} \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+owner = \{a \mapsto p,b \mapsto p\} \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+required = \{a\} \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+uploaded = \{b\} \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+completionTime = \emptyset \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+completionCount = \{a \mapsto 0,b \mapsto 0\} \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+task? = a \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+actor? = p \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+time? = 3 \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+tasks' = tasks \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+owner' = owner \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+required' = required \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+uploaded' = uploaded \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+completionTime' = \emptyset \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+completionCount' = \{a \mapsto 0,b \mapsto 0\} \\
+% AC-T02 concrete fixture or expected result: constrain every input/state value.
+report! = missingDocument
+\end{schema}
+
+% Totalization example: Unknown task identifiers are rejected without changing the empty state.
+\begin{schema}{ExampleUnknownTask}
+% Exercise the total operation, not just the rejection schema.
+CompleteTask \\
+% Concrete task identifier for an absent task.
+a : TASK \\
+% Concrete signed-in patient identifier.
+p : PATIENT
+\where
+% No stored task exists.
+tasks = \emptyset \\
+% No ownership record exists.
+owner = \emptyset \\
+% No evidence requirement exists.
+required = \emptyset \\
+% No uploaded evidence exists.
+uploaded = \emptyset \\
+% No completion exists.
+completionTime = \emptyset \\
+% No history counter exists.
+completionCount = \emptyset \\
+% Request the absent task.
+task? = a \\
+% Use the authenticated test actor.
+actor? = p \\
+% Supply an integer server time.
+time? = 3 \\
+% Expected total-operation outcome.
+report! = unknownTask \\
+% Explicit expected post-state: unknown-task rejection leaves the empty state unchanged.
+tasks' = \emptyset \\
+owner' = \emptyset \\
+required' = \emptyset \\
+uploaded' = \emptyset \\
+completionTime' = \emptyset \\
+completionCount' = \emptyset
+\end{schema}
+
+% Negative example: A required-document task must not be completed without evidence.
+\begin{schema}{InvalidCompletedWithoutDocument}
+% Include the invariant being tested.
+TaskState \\
+% Concrete task identifier.
+a : TASK \\
+% Concrete owner identifier.
+p : PATIENT
+\where
+% Store one task.
+tasks = \{a\} \\
+% Give it the assigned patient.
+owner = \{a \mapsto p\} \\
+% Require evidence.
+required = \{a\} \\
+% No successful upload exists.
+uploaded = \emptyset \\
+% Attempt an invalid completion.
+completionTime = \{a \mapsto 1\} \\
+% Attempt to record its completion-history transition.
+completionCount = \{a \mapsto 1\}
+\end{schema}

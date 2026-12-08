@@ -1,0 +1,192 @@
+% FR-T02: Named section for the task-completion model; standard Z types come from the toolkit.
+\begin{zsection}
+\SECTION TaskCompletion \parents standard\_toolkit
+\end{zsection}
+
+% Animation-only finite domains for Jaza; the general model uses abstract given sets.
+\begin{zed}
+PATIENT ::= patient1 | patient2
+\end{zed}
+
+\begin{zed}
+TASK ::= task1 | task2
+\end{zed}
+
+% Modeling convention: Reports distinguish success, idempotent repeat, and each rejection; not HTTP codes.
+\begin{zed}
+REPORT ::= completed | alreadyCompleted | unknownTask | wrongPatient | missingDocument
+\end{zed}
+
+% FR-T02 and NFR-T02: The state invariant links task ownership, evidence, completion time, and one history transition.
+\begin{schema}{TaskState}
+% Domain Model: These are the tasks currently stored by CarePath.
+tasks : \power TASK \\
+% Domain Model: Each stored task has one assigned patient.
+owner : TASK \pfun PATIENT \\
+% FR-T02: Some tasks require an uploaded document before completion.
+required : \power TASK \\
+% Modeling abstraction: Membership means a successful, allowed upload linked to this same task.
+uploaded : \power TASK \\
+% FR-T02 and NFR-T04: A completed task has one original server-time integer instant.
+completionTime : TASK \pfun \num \\
+% NFR-T02: A count abstracts the number of completion-history transitions for each task.
+completionCount : TASK \pfun \nat
+\where
+% Domain Model: Every stored task has an owner, and no other task has a stored owner.
+\dom owner = tasks \\
+% FR-T02: Document requirements refer only to stored tasks.
+required \subseteq tasks \\
+% FR-T02: Uploaded evidence belongs to a stored task.
+uploaded \subseteq tasks \\
+% FR-T02: Completion times refer only to stored tasks.
+\dom completionTime \subseteq tasks \\
+% NFR-T02: There is one history counter per stored task.
+\dom completionCount = tasks \\
+% NFR-T02: No task has more than one completion-history transition.
+\ran completionCount \subseteq \{0, 1\} \\
+% FR-T02 and NFR-T02: A completion exists exactly when its history count is one.
+\dom completionTime = \{ t : tasks | completionCount~t = 1 \} \\
+% FR-T02: Every completed document-required task has evidence attached to that same task.
+required \cap \dom completionTime \subseteq uploaded
+\end{schema}
+
+% Initialization: Before assignment (FR-T01, outside this model), the task collection is empty.
+\begin{schema}{InitTaskState}
+% Z convention: Initialization constrains only the post-state.
+TaskState~'
+\where
+% Modeling choice: No tasks have been assigned initially.
+tasks' = \emptyset \\
+% Domain Model: No owner exists without a task.
+owner' = \emptyset \\
+% FR-T02: No task initially requires evidence.
+required' = \emptyset \\
+% FR-T02: No documents have been uploaded initially.
+uploaded' = \emptyset \\
+% FR-T02: No task initially has a completion time.
+completionTime' = \emptyset \\
+% NFR-T02: No completion-history transitions exist initially.
+completionCount' = \emptyset
+\end{schema}
+
+% FR-T02: A completion request identifies its actor and task; the server supplies its time.
+\begin{schema}{TaskInput}
+% Domain access rule: The actor is authenticated and otherwise permitted before this model's ownership check.
+actor? : PATIENT \\
+% FR-T02: Select a task to complete.
+task? : TASK \\
+% NFR-T04: Time is an integer server instant, not a duration or interval.
+time? : \num
+\end{schema}
+
+% FR-T02: Partial success operation for an unfinished task with all required evidence.
+\begin{schema}{CompleteNew}
+% Z convention: Delta permits a state change while including both state invariants.
+\Delta TaskState \\
+% FR-T02: Use the common typed request inputs.
+TaskInput \\
+% Modeling convention: Return an outcome rather than introducing transport behavior.
+report! : REPORT
+\where
+% Explicit precondition: The selected task exists.
+task? \in tasks \\
+% Explicit precondition, FR-T02: Only its assigned patient may complete it.
+actor? = owner~task? \\
+% Explicit precondition: This branch handles the first completion only.
+task? \notin \dom completionTime \\
+% Explicit precondition, FR-T02: Required evidence must be linked to this task.
+(task? \in required \implies task? \in uploaded) \\
+% Frame condition: Completion does not assign or delete tasks.
+tasks' = tasks \\
+% Frame condition: Completion cannot change ownership.
+owner' = owner \\
+% Frame condition: Completion cannot change document requirements.
+required' = required \\
+% Frame condition: Completion does not create or remove an upload.
+uploaded' = uploaded \\
+% FR-T02: Store the supplied server time for this previously unfinished task only.
+completionTime' = completionTime \cup \{task? \mapsto time?\} \\
+% NFR-T02: Record one completion-history transition and preserve every other counter.
+completionCount' = completionCount \oplus \{task? \mapsto 1\} \\
+% Modeling convention: Identify a successful first completion.
+report! = completed
+\end{schema}
+
+% AC-T02 repeat completion: An owner repeating completion must retain the entire original state.
+\begin{schema}{CompleteAgain}
+% Z convention: Xi explicitly forbids state changes on an idempotent repeat.
+\Xi TaskState \\
+% FR-T02: Repeat requests use the same input interface.
+TaskInput \\
+% Modeling convention: Identify an idempotent success separately.
+report! : REPORT
+\where
+% Explicit precondition: The selected task exists.
+task? \in tasks \\
+% FR-T02: Ownership is checked even for an already-completed task.
+actor? = owner~task? \\
+% AC-T02: This branch handles an existing completion.
+task? \in \dom completionTime \\
+% AC-T02 and NFR-T02: Xi preserves the first timestamp and its single history transition.
+report! = alreadyCompleted
+\end{schema}
+
+% Totalization assumption: An unknown identifier is rejected without creating task data.
+\begin{schema}{UnknownTask}
+% Z convention: Rejection changes no state component.
+\Xi TaskState \\
+% Use the same typed interface so disjunction gives a single total operation.
+TaskInput \\
+% Modeling convention: Distinguish this rejection.
+report! : REPORT
+\where
+% Explicit failure precondition: The requested task does not exist.
+task? \notin tasks \\
+% Modeling convention: Do not evaluate owner for a nonexistent task.
+report! = unknownTask
+\end{schema}
+
+% FR-T02 and NFR-T01: Another patient's request is rejected, even if the task is already completed.
+\begin{schema}{WrongPatient}
+% Z convention: Rejection must preserve all stored data.
+\Xi TaskState \\
+% FR-T02: Check the same task and actor inputs.
+TaskInput \\
+% Modeling convention: Distinguish an ownership rejection.
+report! : REPORT
+\where
+% Explicit guard: Only existing tasks have an owner to compare.
+task? \in tasks \\
+% Explicit failure precondition: The actor does not own this task.
+actor? \neq owner~task? \\
+% NFR-T01: No completion data is created on rejection.
+report! = wrongPatient
+\end{schema}
+
+% AC-T02: A document-required unfinished task without its own successful upload is rejected.
+\begin{schema}{MissingDocument}
+% Z convention: Xi preserves the task, evidence, timestamp, and history.
+\Xi TaskState \\
+% FR-T02: Use the same input interface.
+TaskInput \\
+% Modeling convention: Distinguish missing required evidence.
+report! : REPORT
+\where
+% Explicit guard: The selected task exists.
+task? \in tasks \\
+% Explicit guard: Ownership is valid, isolating the evidence failure.
+actor? = owner~task? \\
+% Explicit guard: An already-completed task follows the repeat branch instead.
+task? \notin \dom completionTime \\
+% FR-T02: Evidence is required for this task.
+task? \in required \\
+% AC-T02: This task has no successful upload; another task's document does not satisfy it.
+task? \notin uploaded \\
+% AC-T02: Rejection returns a reason without completing the task.
+report! = missingDocument
+\end{schema}
+
+% FR-T02: Total version for all typed inputs and valid states; success/repeat/failures partition the cases.
+\begin{zed}
+CompleteTask \defs CompleteNew \lor CompleteAgain \lor UnknownTask \lor WrongPatient \lor MissingDocument
+\end{zed}

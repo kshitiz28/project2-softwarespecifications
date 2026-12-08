@@ -43,10 +43,10 @@ Supports Goals 1 and 3. Tested by AC-T01.
 
 CarePath must let the assigned patient complete a task and upload a requested document when needed.
 
-- A required document must be uploaded successfully before completion.
+- A required document must be uploaded successfully and linked to this same task before completion; a document attached only to another task does not satisfy the requirement.
 - Reject files outside the configured type or size limits.
 - Set Completed and record the completion time.
-- Repeating completion must not create another completion or change its original time.
+- Repeating completion by the assigned patient must not create another completion, add another completion-history transition, or change its original time, even when the server clock has advanced. Ownership is checked before accepting a repeat request. An unknown task identifier is rejected without creating or changing any data. Rejected completion requests leave the task, its completion time, documents, and completion history unchanged.
 
 Supports Goals 1 and 2. Tested by AC-T02.
 
@@ -102,6 +102,34 @@ Feature: Complete an assigned task
     Then CarePath keeps the original completion and time
 ```
 
+### Additional AC-T02 scenarios from formal modeling
+
+```gherkin
+Scenario: Another patient tries to complete a task
+  Given a task belongs to patient A
+  And patient B is signed in
+  When patient B tries to complete that task
+  Then the request is rejected
+  And no task, document, completion time, or completion history is created or changed
+
+Scenario: A document belongs to another task
+  Given task A requires a document and has no successful upload
+  And a document has been uploaded only to task B
+  When the assigned patient tries to complete task A
+  Then completion is rejected
+  And task A and its completion history remain unchanged
+
+Scenario: Repeat after the clock advances
+  Given a patient completed a task at server time 1
+  When the same patient repeats completion at server time 3
+  Then the original completion time remains 1
+  And exactly one completion-history transition remains
+```
+
+### Unknown-task check from the Z model
+
+A completion request for an unknown task identifier is rejected without creating a task, document, timestamp, or completion-history entry.
+
 ## AC-T03: Task progress
 
 ```gherkin
@@ -133,3 +161,9 @@ The following list is in priority order: 1 is highest. These are proposed projec
 - Billing and insurance approval.
 - Emergency triage and automated diagnosis.
 - Referral decisions, appointment changes, and reminder delivery are owned by the other CarePath functionalities.
+
+# Formal Model Notes
+
+`formal/TaskCompletion.zed` models the completion part of FR-T02 and AC-T02 in Z. PATIENT and TASK are given sets. Completion times are integer server instants, not intervals; a half-open/closed interval convention is therefore not applicable. TaskState expresses ownership, same-task evidence, one completion time, and one completion-history transition as state invariants. InitTaskState initializes an empty collection. CompleteNew uses Delta; repeated and rejected requests use Xi. CompleteTask combines success, idempotent repeat, and failure schemas by disjunction to cover every typed request from a valid state.
+
+The model assumes authenticated actors with the general patient/action permission already checked. Uploaded evidence means an allowed, successful upload for the same task. Assignment, file validation, database locking, and the full Open/Overdue lifecycle are outside this single behavior. Symbolic report values are not new HTTP requirements. See `formal/README.md` for assumptions, actual type-check results, and the animator limitation.
